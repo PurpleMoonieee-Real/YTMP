@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YTMP — Free & Ad-Free MP3 / MP4 Converter</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    body {
+      background-color: #0b0f19;
+      color: #f1f5f9;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 1.5rem;
+    }
+    .container {
+      background-color: #131b2e;
+      border: 1px solid #1e293b;
+      border-radius: 1rem;
+      padding: 2.5rem 2rem;
+      width: 100%;
+      max-width: 560px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+      text-align: center;
+    }
+    .badge {
+      display: inline-block;
+      background-color: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      margin-bottom: 0.75rem;
+      letter-spacing: 0.04em;
+    }
+    .logo {
+      font-size: 2.25rem;
+      font-weight: 800;
+      letter-spacing: -0.05em;
+      margin-bottom: 0.5rem;
+    }
+    .logo span {
+      color: #ef4444;
+    }
+    .subtitle {
+      color: #94a3b8;
+      font-size: 0.95rem;
+      margin-bottom: 1.75rem;
+    }
+    .format-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+      background-color: #0b0f19;
+      padding: 0.35rem;
+      border-radius: 0.6rem;
+      border: 1px solid #1e293b;
+      margin-bottom: 1rem;
+    }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      padding: 0.65rem;
+      font-size: 0.95rem;
+      font-weight: 700;
+      border-radius: 0.4rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tab-btn.active {
+      background-color: #ef4444;
+      color: #ffffff;
+    }
+    .input-group {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      width: 100%;
+    }
+    input[type="text"] {
+      flex: 1;
+      min-width: 0; /* Fixes mobile flex overflow! */
+      background-color: #0b0f19;
+      border: 1px solid #334155;
+      color: #f8fafc;
+      padding: 0.85rem 1rem;
+      border-radius: 0.5rem;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input[type="text"]:focus {
+      border-color: #ef4444;
+    }
+    select {
+      flex-shrink: 0; /* Keeps the quality button clean and readable */
+      background-color: #0b0f19;
+      border: 1px solid #334155;
+      color: #f8fafc;
+      padding: 0 0.75rem;
+      border-radius: 0.5rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+    }
+    button.convert-btn {
+      width: 100%;
+      background-color: #ef4444;
+      color: white;
+      border: none;
+      padding: 0.9rem;
+      font-size: 1rem;
+      font-weight: 700;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+    button.convert-btn:hover {
+      background-color: #dc2626;
+    }
+    button.convert-btn:disabled {
+      background-color: #475569;
+      cursor: not-allowed;
+    }
+    .status-box {
+      margin-top: 1.5rem;
+      padding: 1rem;
+      border-radius: 0.5rem;
+      background-color: #0b0f19;
+      border: 1px solid #1e293b;
+      display: none;
+      text-align: left;
+    }
+    .status-box.active {
+      display: block;
+    }
+    .error {
+      color: #f87171;
+      font-size: 0.9rem;
+    }
+    .info-text {
+      color: #94a3b8;
+      font-size: 0.9rem;
+    }
+    .result-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+    .video-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #e2e8f0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .download-link {
+      background-color: #10b981;
+      color: #064e3b;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 0.55rem 1rem;
+      border-radius: 0.375rem;
+      white-space: nowrap;
+    }
+    .download-link:hover {
+      background-color: #34d399;
+    }
+    footer {
+      margin-top: 2rem;
+      font-size: 0.8rem;
+      color: #64748b;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="badge">100% FREE • NO ADS • NO POPUPS</div>
+    <div class="logo">YT<span>MP</span></div>
+    <p class="subtitle">Convert YouTube links to MP3 audio or MP4 video</p>
+
+    <div class="format-tabs">
+      <button type="button" class="tab-btn active" data-format="mp3">MP3 (Audio)</button>
+      <button type="button" class="tab-btn" data-format="mp4">MP4 (Video)</button>
+    </div>
+
+    <div class="input-group">
+      <input type="text" id="urlInput" placeholder="Paste YouTube watch link here..." />
+      <select id="qualitySelect">
+        <option value="320">320 kbps</option>
+        <option value="192" selected>192 kbps</option>
+        <option value="128">128 kbps</option>
+      </select>
+    </div>
+
+    <button class="convert-btn" id="convertBtn">Convert to MP3</button>
+
+    <div class="status-box" id="statusBox"></div>
+  </div>
+
+  <footer>Maximum video length: 30 minutes.</footer>
+
+  <script>
+    // REPLACE THIS WITH YOUR HTTPS BACKEND URL (no trailing slash)
+    const API_BASE_URL = 'https://' + 'YOUR_BACKEND_DOMAIN_HERE';
+
+    const urlInput = document.getElementById('urlInput');
+    const qualitySelect = document.getElementById('qualitySelect');
+    const convertBtn = document.getElementById('convertBtn');
+    const statusBox = document.getElementById('statusBox');
+    const tabBtns = document.querySelectorAll('.tab-btn');
+
+    let selectedFormat = 'mp3';
+    let currentBlobUrl = null;
+
+    const qualityOptions = {
+      mp3: [
+        { value: '320', label: '320 kbps' },
+        { value: '192', label: '192 kbps', selected: true },
+        { value: '128', label: '128 kbps' }
+      ],
+      mp4: [
+        { value: '720', label: '720p HD', selected: true },
+        { value: '480', label: '480p' },
+        { value: '360', label: '360p' }
+      ]
+    };
+
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        tabBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedFormat = btn.dataset.format;
+
+        qualitySelect.innerHTML = qualityOptions[selectedFormat]
+          .map(opt => `<option value="${opt.value}" ${opt.selected ? 'selected' : ''}>${opt.label}</option>`)
+          .join('');
+
+        convertBtn.textContent = `Convert to ${selectedFormat.toUpperCase()}`;
+      });
+    });
+
+    const YT_DOMAIN = 'youtube' + '.com';
+    const ALLOWED_YT_HOSTS = [
+      YT_DOMAIN,
+      'www.' + YT_DOMAIN,
+      'm.' + YT_DOMAIN,
+      'music.' + YT_DOMAIN,
+      'youtu' + '.be'
+    ];
+
+    function cleanYouTubeUrl(rawUrl) {
+      try {
+        const trimmed = rawUrl.trim();
+        const withScheme = /^https?:\/\//i.test(trimmed) ? trimmed : 'https://' + trimmed;
+        const parsed = new URL(withScheme);
+        const host = parsed.hostname.toLowerCase();
+
+        if (host.includes(YT_DOMAIN) && parsed.pathname === '/watch') {
+          const videoId = parsed.searchParams.get('v');
+          if (videoId) {
+            return 'https://www.' + YT_DOMAIN + '/watch?v=' + encodeURIComponent(videoId);
+          }
+        }
+
+        return withScheme;
+      } catch {
+        return rawUrl.trim();
+      }
+    }
+
+    function isValidYouTubeUrl(url) {
+      try {
+        const parsed = new URL(url);
+        return ALLOWED_YT_HOSTS.includes(parsed.hostname.toLowerCase()) && parsed.pathname.length > 1;
+      } catch {
+        return false;
+      }
+    }
+
+    function showMessage(text, className) {
+      statusBox.innerHTML = '';
+      const p = document.createElement('p');
+      p.className = className;
+      p.textContent = text;
+      statusBox.appendChild(p);
+    }
+
+    convertBtn.addEventListener('click', async () => {
+      const url = cleanYouTubeUrl(urlInput.value);
+      const quality = qualitySelect.value;
+
+      statusBox.classList.add('active');
+
+      if (!isValidYouTubeUrl(url)) {
+        showMessage('Please enter a valid YouTube URL.', 'error');
+        return;
+      }
+
+      if (currentBlobUrl) {
+        URL.revokeObjectURL(currentBlobUrl);
+        currentBlobUrl = null;
+      }
+
+      convertBtn.disabled = true;
+      convertBtn.textContent = 'Converting...';
+      showMessage(`Downloading & converting to ${selectedFormat.toUpperCase()}... This may take 5–30 seconds.`, 'info-text');
+
+      try {
+        const response = await fetch(`${API_BASE_URL}/convert`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url, format: selectedFormat, quality })
+        });
+
+        if (!response.ok) {
+          let message = 'Conversion failed.';
+          try {
+            const errData = await response.json();
+            message = errData.detail || message;
+          } catch (_) {}
+          throw new Error(message);
+        }
+
+        const blob = await response.blob();
+        currentBlobUrl = URL.createObjectURL(blob);
+
+        const disposition = response.headers.get('Content-Disposition');
+        let filename = `ytmp_download.${selectedFormat}`;
+
+        if (disposition && disposition.includes('filename=')) {
+          filename = disposition.split('filename=')[1].replace(/["']/g, '').trim();
+        }
+
+        statusBox.innerHTML = '';
+        const card = document.createElement('div');
+        card.className = 'result-card';
+
+        const titleDiv = document.createElement('div');
+        titleDiv.className = 'video-title';
+        titleDiv.title = filename;
+        titleDiv.textContent = filename;
+
+        const link = document.createElement('a');
+        link.href = currentBlobUrl;
+        link.download = filename;
+        link.className = 'download-link';
+        link.textContent = `Download ${selectedFormat.toUpperCase()}`;
+
+        card.appendChild(titleDiv);
+        card.appendChild(link);
+        statusBox.appendChild(card);
+
+      } catch (err) {
+        showMessage(err.message, 'error');
+      } finally {
+        convertBtn.disabled = false;
+        convertBtn.textContent = `Convert to ${selectedFormat.toUpperCase()}`;
+      }
+    });
+  </script>
+
+</body>
+</html>
